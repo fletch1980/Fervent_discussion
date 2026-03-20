@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fervent – Discussion Questions</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #f9f5ff; font-family: Georgia, serif; }
+    #root { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 40px; }
+    button { font-family: Georgia, serif; cursor: pointer; }
+    textarea, input { font-family: Georgia, serif; }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const CHAPTERS = [
+  {
+    id:1, title:"Prayer Is War", focus:"The Enemy", scripture:"Ephesians 6:12",
+    icebreaker:"Share a time when you felt like something was working against you — before you knew to call it spiritual warfare.",
+    questions:["Priscilla says the enemy has a personalized strategy against your life. What area of your life do you think he targets most consistently?","How have you typically treated prayer — as a first response or a last resort? What would need to change?","What does it mean to you that prayer is an act of war, not just a spiritual discipline?","Which piece of the armor of God (Ephesians 6:10–18) do you feel you need most right now, and why?"],
+    application:"This week, identify one battle in your life and write a specific, targeted prayer to fight it — not a general prayer, but a strategic one.",
+    leaderNote:"Set the tone in this first session by creating safety. Many women have never thought of prayer as warfare. Give space for honest answers about prayer habits without shame."
+  },
+  {
+    id:2, title:"Know Your Enemy", focus:"Spiritual Warfare", scripture:"1 Peter 5:8",
+    icebreaker:"What is one lie you believed for a long time before you recognized it as a lie?",
+    questions:["What are some of the enemy's most common tactics you've personally experienced — lies, discouragement, distraction, division?","How do you distinguish between your own negative thoughts and the enemy's whispers? Is that distinction easy or hard for you?","Priscilla says discouragement is one of the enemy's most effective weapons. How has discouragement tried to sideline you?","What does it look like practically to 'take every thought captive' (2 Corinthians 10:5) in your daily life?"],
+    application:"Write down 3 lies you've believed recently. Next to each one, write the scriptural truth that counters it. Pray those truths aloud every day this week.",
+    leaderNote:"This session can bring up deep wounds. Be prepared for emotional responses. Remind the group that naming the enemy's lies is the first step to dismantling them — not wallowing in them."
+  },
+  {
+    id:3, title:"Sealed with Prayer", focus:"Your Focus", scripture:"Colossians 3:2",
+    icebreaker:"Be honest — what do you think about most throughout the day?",
+    questions:["What competes most aggressively for your mental attention right now — worry, social media, relationships, work?","How does a distracted mind affect your prayer life and your ability to hear from God?","What does it look like to 'set your mind on things above' in practical, modern life?","Have you ever experienced a season where your focus shifted to God and everything else felt different? What created that shift?"],
+    application:"For one week, track what occupies your mind most. Each morning before checking your phone, bring those things to God in prayer first.",
+    leaderNote:"This is a great session for younger women or those with busy, overstimulated lives. Normalize the struggle with distraction before asking them to do better."
+  },
+  {
+    id:4, title:"The Fervency Factor", focus:"Your Identity", scripture:"Romans 8:37",
+    icebreaker:"What is one word someone has spoken over you — positive or negative — that has stuck with you?",
+    questions:["How has the enemy attacked your sense of identity, worth, or belonging — and how have you responded?","What is the difference between praying as a beggar and praying as a daughter of the King? Which posture feels more natural to you?","Read Ephesians 1:3–14 together. Which identity statement hits you hardest, and why?","How would your prayers change if you truly believed you were 'more than a conqueror'?"],
+    application:"Write 5 declarations of who God says you are. Speak them aloud as prayer every morning for 7 days and notice what shifts in your thinking.",
+    leaderNote:"Be sensitive to women who carry deep wounds around identity — abandonment, rejection, abuse. This session has the potential to be deeply healing if led gently."
+  },
+  {
+    id:5, title:"Winning the War Within", focus:"Your Family", scripture:"Joshua 24:15",
+    icebreaker:"Growing up, was prayer a part of your family culture? How has that shaped you?",
+    questions:["What battles are the people you love most facing right now that you haven't been actively covering in prayer?","How is the enemy specifically targeting your family — through conflict, distance, addiction, unbelief?","What does proactive intercession look like vs. reactive prayer? Which do you tend toward?","How can this group help hold each other accountable to praying consistently for our families?"],
+    application:"Create a prayer list for each person in your immediate family or inner circle. Pray over them by name and by specific need every day for 21 days.",
+    leaderNote:"This session may surface grief over prodigal children, broken marriages, or family estrangement. Hold space without rushing to fix. Prayer is the response, not advice."
+  },
+  {
+    id:6, title:"Making the Ask", focus:"Your Past", scripture:"Isaiah 43:18-19",
+    icebreaker:"What is something from your past that God has clearly redeemed or turned around?",
+    questions:["What from your past does the enemy still try to use against you — guilt, regret, old wounds, former identity?","What is the difference between processing your past and dwelling in it? Where do you tend to get stuck?","How does unforgiveness — of yourself or others — become a spiritual chain?","What does it mean to you that God says 'I am doing a new thing'? Do you believe that for your life right now?"],
+    application:"Write a letter to God releasing something from your past. Then pray over it and, if led, tear it up as a physical act of surrender.",
+    leaderNote:"This is often the most emotionally tender session. Have tissues available. Consider playing soft worship music during the application activity if you do it together."
+  },
+  {
+    id:7, title:"The Grind", focus:"Your Fears", scripture:"2 Timothy 1:7",
+    icebreaker:"What is something you almost didn't do because of fear — but you're glad you did anyway?",
+    questions:["What fears have kept you most paralyzed — fear of failure, rejection, the future, loss?","How have your fears specifically affected your prayer life or your obedience to God?","God gave us a spirit of power, love, and self-control — not fear. Which of those three do you most need to activate right now?","What would you do differently if fear had no power over you?"],
+    application:"Name your top 3 fears. For each one, find a Scripture that speaks directly against it. Pray those Scriptures aloud until the fear begins to lose its grip.",
+    leaderNote:"Fear is universal but often unspoken. Creating a judgment-free zone here is critical. Model vulnerability by sharing a fear of your own as the leader."
+  },
+  {
+    id:8, title:"A Passionate Appeal", focus:"Your Purity", scripture:"Psalm 51:10",
+    icebreaker:"What does the word 'purity' bring up for you — positive, negative, complicated?",
+    questions:["How do you understand purity beyond just behavior — as a posture of the heart before God?","Have you ever noticed a connection between unconfessed sin and feeling distant from God in prayer?","How does shame keep us from confession — and how does confession actually lead to freedom?","What does it mean to receive God's forgiveness fully, not just intellectually but in your body and emotions?"],
+    application:"Spend time in honest confession this week — not just actions, but attitudes. Ask God to reveal anything creating distance between you and Him. Receive His forgiveness fully.",
+    leaderNote:"Purity is a loaded topic for many women. Avoid moralistic framing. Keep the focus on intimacy with God, not behavioral performance. Shame is the enemy's tool — not God's."
+  },
+  {
+    id:9, title:"Your Calling", focus:"Your Purpose", scripture:"Jeremiah 29:11",
+    icebreaker:"What did you want to be when you grew up? How has your sense of purpose shifted since then?",
+    questions:["How have you understood your calling or purpose — is it clear, confusing, or somewhere in between?","In what ways has the enemy used confusion, comparison, or fear to distract you from your purpose?","Ephesians 2:10 says you are God's masterpiece, created for good works He prepared in advance. What do you think those works might be for you?","What is one step toward your calling you've been avoiding — and what's really behind the avoidance?"],
+    application:"Ask God in prayer: 'What have You made me for?' Sit in silence and write what comes. Then identify one concrete step you can take this week.",
+    leaderNote:"Many women in this group may feel stuck or behind in their purpose. Affirm that calling is not about timing — it's about obedience. Encourage without comparing journeys."
+  },
+  {
+    id:10, title:"The Privilege of Prayer", focus:"Your Relationships", scripture:"1 Corinthians 13:4-5",
+    icebreaker:"Who is someone who prayed for you at a critical moment in your life? What did that mean to you?",
+    questions:["Which relationship in your life right now is the hardest to cover in prayer — and why?","How has the enemy used offense, bitterness, or unmet expectations to create distance in your relationships?","What does it mean to let love be a weapon in spiritual warfare? How does that change how you approach conflict?","Have you ever prayed for someone consistently and watched it change you more than them? Share that experience."],
+    application:"Identify the most difficult relationship in your life right now. Commit to praying for that person specifically and generously every day for two weeks. Journal what changes.",
+    leaderNote:"Be prepared for women to share about broken marriages, estranged children, or toxic friendships. Validate the pain before moving to the prayer strategy. Both matter."
+  },
+  {
+    id:11, title:"Praying for Others", focus:"Others", scripture:"James 5:16",
+    icebreaker:"Has someone ever told you 'I've been praying for you' at exactly the right moment? What was that like?",
+    questions:["Who in your life right now needs someone to stand in the gap for them through intercession?","What is the difference between praying for someone out of duty and praying for them fervently? What drives fervency?","Romans 8:26–27 says the Spirit intercedes for us. How does that truth change the way you approach intercession?","How has praying for others grown your own faith or changed your perspective on your own situation?"],
+    application:"Create a written intercession list — names, needs, and a Scripture for each person. Pray through it daily for 30 days and record any answers you witness.",
+    leaderNote:"Consider creating a shared group intercession list that you pray over together at each remaining session. This builds community and accountability simultaneously."
+  },
+  {
+    id:12, title:"A Warrior's Manifesto", focus:"Your Faith", scripture:"Hebrews 11:1",
+    icebreaker:"What is one word that describes who you are now compared to who you were when this study began?",
+    questions:["What has been the single most significant shift in your prayer life through this study?","Which chapter hit you hardest — and what did God use it to do in you?","What does it mean to you to be a woman of fervent prayer going forward — not just for this season, but as a lifestyle?","What declaration do you want to make to this group about how you are committing to pray from here on?"],
+    application:"Write your personal Warrior's Manifesto — a declaration of who you are in Christ and how you commit to pray going forward. Read it aloud to someone.",
+    leaderNote:"This final session is a celebration and a commissioning. Make it special. Consider having each woman share her manifesto aloud, close with group prayer, and celebrate what God has done."
+  },
+];
+
+const COLORS = ["#7C3AED","#6D28D9","#8B5CF6","#9333EA","#7C3AED","#6D28D9","#8B5CF6","#9333EA","#7C3AED","#6D28D9","#8B5CF6","#9333EA"];
+const STORE_KEY = "fervent-discussion-v1";
+const LEADER_CODE = "1234";
+
+const fmt = (iso) => new Date(iso).toLocaleDateString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const load = () => { try { const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : {}; } catch { return {}; } };
+const persist = (d) => { try { localStorage.setItem(STORE_KEY, JSON.stringify(d)); } catch {} };
+
+function App() {
+  const [data, setData] = useState(load);
+  const [view, setView] = useState("list");
+  const [selected, setSelected] = useState(null);
+  const [section, setSection] = useState("icebreaker");
+  const [role, setRole] = useState("participant");
+  const [showPasscode, setShowPasscode] = useState(false);
+  const [passcode, setPasscode] = useState("");
+  const [passcodeError, setPasscodeError] = useState(false);
+  const [noteDraft, setNoteDraft] = useState("");
+  const [savedMsg, setSavedMsg] = useState(false);
+
+  const ch = CHAPTERS.find(c => c.id === selected);
+  const upd = (u) => { setData(u); persist(u); };
+  const getNotes = (chId) => data[`notes_${chId}`] || [];
+  const markDiscussed = (chId) => upd({...data,[`done_${chId}`]:!data[`done_${chId}`]});
+  const discussedCount = CHAPTERS.filter(c => data[`done_${c.id}`]).length;
+
+  const saveNote = () => {
+    if (!noteDraft.trim()) return;
+    const entry = { id:Date.now(), date:new Date().toISOString(), text:noteDraft.trim() };
+    const key = `notes_${selected}`;
+    upd({...data,[key]:[entry,...(data[key]||[])]});
+    setNoteDraft("");
+    setSavedMsg(true);
+    setTimeout(()=>setSavedMsg(false),2000);
+  };
+
+  const deleteNote = (chId, id) => {
+    const key = `notes_${chId}`;
+    upd({...data,[key]:(data[key]||[]).filter(e=>e.id!==id)});
+  };
+
+  const handleRoleSwitch = (r) => {
+    if (r==="leader") { setShowPasscode(true); setPasscode(""); setPasscodeError(false); }
+    else setRole("participant");
+  };
+
+  const submitPasscode = () => {
+    if (passcode===LEADER_CODE) { setRole("leader"); setShowPasscode(false); }
+    else { setPasscodeError(true); setPasscode(""); }
+  };
+
+  const goBack = () => {
+    if (view==="notes"||view==="chapter") setView("list");
+  };
+
+  return (
+    <div>
+      <div style={{background:"linear-gradient(135deg,#6D28D9,#9333EA)",padding:"24px 16px 18px",color:"white",textAlign:"center",position:"relative"}}>
+        {view==="list" ? (
+          <a href="index.html" style={{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",background:"rgba(255,255,255,0.2)",borderRadius:8,padding:"5px 12px",fontSize:12,color:"white",textDecoration:"none"}}>🏠</a>
+        ) : (
+          <button onClick={goBack} style={{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",background:"rgba(255,255,255,0.2)",border:"none",color:"white",borderRadius:8,padding:"5px 12px",fontSize:12}}>← Back</button>
+        )}
+        <div style={{fontSize:10,letterSpacing:3,opacity:0.75,textTransform:"uppercase"}}>Priscilla Shirer</div>
+        <div style={{fontSize:24,fontWeight:"bold",letterSpacing:1}}>FERVENT</div>
+        <div style={{fontSize:11,opacity:0.7,marginTop:1}}>💬 Discussion Questions</div>
+        {view==="list" && <div style={{fontSize:12,opacity:0.8,marginTop:5}}>{discussedCount} of 12 sessions discussed</div>}
+      </div>
+
+      <div style={{padding:16}}>
+
+        {/* LIST */}
+        {view==="list" && <>
+          {/* Role toggle */}
+          <div style={{display:"flex",background:"white",borderRadius:20,padding:4,marginBottom:14,boxShadow:"0 1px 4px rgba(0,0,0,0.07)"}}>
+            {["participant","leader"].map(r=>(
+              <button key={r} onClick={()=>handleRoleSwitch(r)}
+                style={{flex:1,padding:"8px 0",borderRadius:16,border:"none",background:role===r?"#6D28D9":"transparent",color:role===r?"white":"#888",fontSize:13,fontWeight:role===r?"bold":"normal"}}>
+                {r==="leader"?"👩‍🏫 Leader View":"👤 Participant View"}
+              </button>
+            ))}
+          </div>
+
+          <div style={{background:"white",borderRadius:12,padding:14,marginBottom:14,boxShadow:"0 1px 4px rgba(0,0,0,0.07)"}}>
+            <div style={{fontWeight:"bold",color:"#6D28D9",marginBottom:4}}>{role==="leader"?"Leader's Discussion Guide":"Group Discussion Guide"}</div>
+            <div style={{fontSize:12,color:"#666",lineHeight:1.7}}>{role==="leader"?"Each session includes an icebreaker, 4 discussion questions, a group application, and leader notes to help you facilitate well.":"Each session includes an icebreaker, 4 discussion questions, and a group application to take home."}</div>
+          </div>
+
+          {CHAPTERS.map((c,i)=>(
+            <div key={c.id} onClick={()=>{setSelected(c.id);setSection("icebreaker");setView("chapter");}}
+              style={{background:"white",borderRadius:12,padding:"12px 14px",marginBottom:8,display:"flex",alignItems:"center",gap:12,cursor:"pointer",boxShadow:"0 1px 4px rgba(0,0,0,0.06)",border:data[`done_${c.id}`]?"2px solid #7C3AED":"2px solid transparent"}}>
+              <div style={{background:COLORS[i],color:"white",borderRadius:8,width:36,height:36,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,fontWeight:"bold",flexShrink:0}}>{c.id}</div>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:"bold",fontSize:13}}>{c.title}</div>
+                <div style={{fontSize:11,color:"#999"}}>Focus: {c.focus}</div>
+              </div>
+              <div style={{fontSize:13,color:data[`done_${c.id}`]?"#7C3AED":"#ddd"}}>{data[`done_${c.id}`]?"✓":"›"}</div>
+            </div>
+          ))}
+        </>}
+
+        {/* CHAPTER */}
+        {view==="chapter" && ch && <>
+          <div style={{background:`linear-gradient(135deg,${COLORS[ch.id-1]},#9333EA)`,borderRadius:12,padding:14,color:"white",marginBottom:14}}>
+            <div style={{fontSize:11,opacity:0.75}}>Chapter {ch.id} · {ch.focus}</div>
+            <div style={{fontSize:18,fontWeight:"bold",margin:"3px 0"}}>{ch.title}</div>
+            <div style={{fontSize:12,opacity:0.8,fontStyle:"italic"}}>{ch.scripture}</div>
+          </div>
+
+          {/* Section tabs */}
+          <div style={{display:"flex",gap:5,marginBottom:14,overflowX:"auto",paddingBottom:2}}>
+            {[["icebreaker","🧊 Opener"],["questions","💬 Questions"],["application","🔥 Apply"],...(role==="leader"?[["leadernote","📋 Leader"]]:[]),(["notes","✏️ Notes"])].map(([k,label])=>(
+              <button key={k} onClick={()=>{if(k==="notes")setView("notes");else setSection(k);}}
+                style={{flexShrink:0,padding:"7px 12px",borderRadius:20,border:"none",background:section===k?"#6D28D9":"#f3eeff",color:section===k?"white":"#6D28D9",fontSize:11,fontWeight:section===k?"bold":"normal"}}>{label}</button>
+            ))}
+          </div>
+
+          {section==="icebreaker" && (
+            <div style={{background:"white",borderRadius:12,padding:16,boxShadow:"0 1px 4px rgba(0,0,0,0.07)"}}>
+              <div style={{fontSize:10,color:"#9333EA",fontWeight:"bold",letterSpacing:1,marginBottom:8}}>OPENING QUESTION</div>
+              <div style={{fontSize:14,color:"#333",lineHeight:1.85}}>{ch.icebreaker}</div>
+              <div style={{fontSize:12,color:"#bbb",marginTop:12,fontStyle:"italic"}}>Give everyone 1–2 minutes to share briefly before moving into discussion questions.</div>
+            </div>
+          )}
+
+          {section==="questions" && (
+            <div>
+              {ch.questions.map((q,i)=>(
+                <div key={i} style={{background:"white",borderRadius:12,padding:14,marginBottom:10,boxShadow:"0 1px 4px rgba(0,0,0,0.07)"}}>
+                  <div style={{display:"flex",gap:10,alignItems:"flex-start"}}>
+                    <div style={{background:"#6D28D9",color:"white",borderRadius:"50%",width:24,height:24,display:"flex",alignItems:"center",justifyContent:"center",fontSize:12,fontWeight:"bold",flexShrink:0,marginTop:1}}>{i+1}</div>
+                    <div style={{fontSize:13,color:"#333",lineHeight:1.8}}>{q}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {section==="application" && (
+            <div style={{background:"white",borderRadius:12,padding:16,boxShadow:"0 1px 4px rgba(0,0,0,0.07)"}}>
+              <div style={{fontSize:10,color:"#9333EA",fontWeight:"bold",letterSpacing:1,marginBottom:8}}>🔥 GROUP APPLICATION</div>
+              <div style={{fontSize:13,color:"#333",lineHeight:1.85}}>{ch.application}</div>
+            </div>
+          )}
+
+          {section==="leadernote" && role==="leader" && (
+            <div style={{background:"#f9f5ff",borderRadius:12,padding:16,border:"2px solid #a78bfa"}}>
+              <div style={{fontSize:10,color:"#9333EA",fontWeight:"bold",letterSpacing:1,marginBottom:8}}>📋 LEADER NOTE</div>
+              <div style={{fontSize:13,color:"#444",lineHeight:1.85}}>{ch.leaderNote}</div>
+            </div>
+          )}
+
+          <button onClick={()=>markDiscussed(ch.id)} style={{width:"100%",marginTop:14,padding:13,borderRadius:12,border:data[`done_${ch.id}`]?"none":"2px solid #a78bfa",background:data[`done_${ch.id}`]?"#6D28D9":"white",color:data[`done_${ch.id}`]?"white":"#6D28D9",fontSize:13,fontWeight:"bold"}}>
+            {data[`done_${ch.id}`]?"✓ Session Complete":"Mark Session Complete"}
+          </button>
+        </>}
+
+        {/* NOTES */}
+        {view==="notes" && ch && <>
+          <div style={{fontWeight:"bold",color:"#6D28D9",marginBottom:4,fontSize:15}}>Session Notes</div>
+          <div style={{fontSize:12,color:"#888",marginBottom:14}}>Ch. {ch.id} · {ch.title}</div>
+          <div style={{background:"white",borderRadius:12,padding:14,marginBottom:12,boxShadow:"0 1px 4px rgba(0,0,0,0.07)"}}>
+            <div style={{fontSize:12,color:"#9333EA",marginBottom:6}}>Add a note from this session</div>
+            <textarea value={noteDraft} onChange={e=>setNoteDraft(e.target.value)}
+              placeholder="What stood out? What did someone share that you want to remember?"
+              style={{width:"100%",minHeight:120,border:"none",outline:"none",fontSize:13,color:"#333",lineHeight:1.8,resize:"none",boxSizing:"border-box",background:"transparent"}}/>
+          </div>
+          <button onClick={saveNote} disabled={!noteDraft.trim()}
+            style={{width:"100%",padding:13,borderRadius:12,border:"none",background:noteDraft.trim()?"linear-gradient(135deg,#6D28D9,#9333EA)":"#e0d4ff",color:"white",fontSize:13,fontWeight:"bold",marginBottom:16}}>
+            {savedMsg?"✓ Saved!":"Save Note"}
+          </button>
+          {getNotes(ch.id).length>0 && <>
+            <div style={{fontSize:11,color:"#9333EA",fontWeight:"bold",letterSpacing:1,marginBottom:8}}>SAVED NOTES</div>
+            {getNotes(ch.id).map(note=>(
+              <div key={note.id} style={{background:"white",borderRadius:12,padding:14,marginBottom:8,boxShadow:"0 1px 4px rgba(0,0,0,0.07)"}}>
+                <div style={{fontSize:11,color:"#bbb",marginBottom:6}}>{fmt(note.date)}</div>
+                <div style={{fontSize:13,color:"#333",lineHeight:1.75,marginBottom:10}}>{note.text}</div>
+                <button onClick={()=>deleteNote(ch.id,note.id)} style={{padding:"5px 12px",borderRadius:6,border:"1px solid #fecaca",background:"white",color:"#ef4444",fontSize:11}}>Delete</button>
+              </div>
+            ))}
+          </>}
+        </>}
+
+      </div>
+
+      {/* Passcode modal */}
+      {showPasscode && (
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:200,padding:24}}>
+          <div style={{background:"white",borderRadius:16,padding:24,width:"100%",maxWidth:320,textAlign:"center"}}>
+            <div style={{fontSize:28,marginBottom:8}}>🔒</div>
+            <div style={{fontWeight:"bold",color:"#6D28D9",fontSize:16,marginBottom:4}}>Leader Access</div>
+            <div style={{fontSize:12,color:"#888",marginBottom:16}}>Enter the leader passcode to continue.</div>
+            <input type="password" value={passcode} onChange={e=>{setPasscode(e.target.value);setPasscodeError(false);}}
+              onKeyDown={e=>e.key==="Enter"&&submitPasscode()}
+              placeholder="Enter passcode" maxLength={8}
+              style={{width:"100%",padding:"10px 14px",borderRadius:10,border:`2px solid ${passcodeError?"#ef4444":"#e0d4ff"}`,fontSize:16,textAlign:"center",boxSizing:"border-box",outline:"none",letterSpacing:6,marginBottom:6}}/>
+            {passcodeError && <div style={{fontSize:12,color:"#ef4444",marginBottom:8}}>Incorrect passcode. Try again.</div>}
+            <div style={{display:"flex",gap:8,marginTop:8}}>
+              <button onClick={()=>setShowPasscode(false)} style={{flex:1,padding:"10px 0",borderRadius:10,border:"1px solid #e0d4ff",background:"white",color:"#888",fontSize:13}}>Cancel</button>
+              <button onClick={submitPasscode} style={{flex:1,padding:"10px 0",borderRadius:10,border:"none",background:"#6D28D9",color:"white",fontSize:13,fontWeight:"bold"}}>Unlock</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
